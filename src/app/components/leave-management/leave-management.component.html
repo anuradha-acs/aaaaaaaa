@@ -1,0 +1,147 @@
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Leave Management</h5>
+          <button 
+            class="btn btn-primary" 
+            (click)="showForm = !showForm"
+            *ngIf="!isAdmin">
+            <i class="fas fa-plus"></i> Apply for Leave
+          </button>
+        </div>
+        
+        <!-- Leave Application Form -->
+        <div class="card-body" *ngIf="showForm && !isAdmin">
+          <h6>Apply for Leave</h6>
+          <form [formGroup]="leaveForm" (ngSubmit)="onSubmit()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="leaveType" class="form-label">Leave Type</label>
+                <select 
+                  class="form-select" 
+                  id="leaveType" 
+                  formControlName="LEAVETYPE">
+                  <option value="">Select Leave Type</option>
+                  <option *ngFor="let type of leaveTypes" [value]="type">{{type}}</option>
+                </select>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="dateFrom" class="form-label">From Date</label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="dateFrom" 
+                  formControlName="LEAVE_DATE_FROM">
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="dateTo" class="form-label">To Date</label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="dateTo" 
+                  formControlName="LEAVE_DATE_TO">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="reason" class="form-label">Reason</label>
+              <textarea 
+                class="form-control" 
+                id="reason" 
+                rows="3" 
+                formControlName="LEAVE_REASON"
+                placeholder="Enter reason for leave"></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button 
+                type="submit" 
+                class="btn btn-success" 
+                [disabled]="!leaveForm.valid">
+                Submit Application
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-secondary" 
+                (click)="showForm = false">
+                Cancel
+              </button>
+            </div>
+          </form>
+          <hr>
+        </div>
+        
+        <!-- Leave List -->
+        <div class="card-body">
+          <h6>Leave Applications</h6>
+          <div *ngIf="loading" class="text-center">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+          
+          <div class="table-responsive" *ngIf="!loading">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Leave Type</th>
+                  <th>From Date</th>
+                  <th>To Date</th>
+                  <th>Days</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Applied Date</th>
+                  <th *ngIf="isAdmin">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let leave of leaves">
+                  <td>{{leave.EMPNAME}}</td>
+                  <td>{{leave.LEAVETYPE}}</td>
+                  <td>{{leave.LEAVE_DATE_FROM | date:'shortDate'}}</td>
+                  <td>{{leave.LEAVE_DATE_TO | date:'shortDate'}}</td>
+                  <td>{{leave.DAYS}}</td>
+                  <td>{{leave.LEAVE_REASON}}</td>
+                  <td>
+                    <span [class]="getStatusClass(leave.LEAVE_STATUS)">
+                      {{leave.LEAVE_STATUS}}
+                    </span>
+                  </td>
+                  <td>{{leave.APPLIED_DATE | date:'short'}}</td>
+                  <td *ngIf="isAdmin">
+                    <div class="btn-group" *ngIf="leave.LEAVE_STATUS === 'Pending'">
+                      <button 
+                        class="btn btn-sm btn-success" 
+                        (click)="approveLeave(leave.LEAVE_ID)"
+                        title="Approve">
+                        <i class="fas fa-check"></i>
+                      </button>
+                      <button 
+                        class="btn btn-sm btn-danger" 
+                        (click)="rejectLeave(leave.LEAVE_ID)"
+                        title="Reject">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                    <button 
+                      class="btn btn-sm btn-outline-danger" 
+                      (click)="deleteLeave(leave.LEAVE_ID)"
+                      title="Delete">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            
+            <div *ngIf="leaves.length === 0" class="text-center text-muted py-4">
+              No leave applications found.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
