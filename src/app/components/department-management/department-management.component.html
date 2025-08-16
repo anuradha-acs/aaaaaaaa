@@ -1,0 +1,119 @@
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+          <h6 class="m-0 font-weight-bold text-primary">Department Management</h6>
+          <button 
+            *ngIf="authService.isAdmin()" 
+            class="btn btn-primary btn-sm" 
+            (click)="showAddForm()"
+            [disabled]="loading">
+            <i class="fas fa-plus"></i> Add Department
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div *ngIf="error" class="alert alert-danger" role="alert">
+            {{ error }}
+          </div>
+
+          <!-- Add/Edit Form -->
+          <div *ngIf="showForm" class="mb-4">
+            <div class="card">
+              <div class="card-header">
+                <h6 class="m-0">{{ isEditing ? 'Edit' : 'Add' }} Department</h6>
+              </div>
+              <div class="card-body">
+                <form (ngSubmit)="saveDepartment()">
+                  <div class="form-group">
+                    <label for="deptName">Department Name *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="deptName"
+                      [(ngModel)]="departmentForm.DEPTNAME" 
+                      name="deptName"
+                      required>
+                  </div>
+                  <div class="form-group">
+                    <label for="deptDesc">Description</label>
+                    <textarea 
+                      class="form-control" 
+                      id="deptDesc"
+                      [(ngModel)]="departmentForm.DEPTDESC" 
+                      name="deptDesc"
+                      rows="3"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="companyId">Company</label>
+                    <select 
+                      class="form-control" 
+                      id="companyId"
+                      [(ngModel)]="departmentForm.COMPID" 
+                      name="companyId">
+                      <option value="">Select Company</option>
+                      <option *ngFor="let company of companies" [value]="company.COMPID">
+                        {{ company.COMPNAME }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <button type="submit" class="btn btn-success mr-2" [disabled]="loading">
+                      <i class="fas fa-save"></i> Save
+                    </button>
+                    <button type="button" class="btn btn-secondary" (click)="hideForm()">
+                      <i class="fas fa-times"></i> Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Departments Table -->
+          <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Department Name</th>
+                  <th>Description</th>
+                  <th>Company</th>
+                  <th *ngIf="authService.isAdmin()">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let department of departments">
+                  <td>{{ department.DEPTID }}</td>
+                  <td>{{ department.DEPTNAME }}</td>
+                  <td>{{ department.DEPTDESC || 'N/A' }}</td>
+                  <td>{{ getCompanyName(department.COMPID!) }}</td>
+                  <td *ngIf="authService.isAdmin()">
+                    <button 
+                      class="btn btn-sm btn-outline-primary mr-1" 
+                      (click)="editDepartment(department)"
+                      title="Edit">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button 
+                      class="btn btn-sm btn-outline-danger" 
+                      (click)="deleteDepartment(department.DEPTID!)"
+                      title="Delete">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            
+            <div *ngIf="departments.length === 0" class="text-center text-muted py-4">
+              No departments found.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

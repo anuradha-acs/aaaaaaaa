@@ -13,6 +13,10 @@ import { LeaveFormComponent } from './components/leave-form/leave-form.component
 import { EmployeeListComponent } from './components/employee-list/employee-list.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { LeaveManagementComponent } from './components/leave-management/leave-management.component';
+import { CompanyManagementComponent } from './components/company-management/company-management.component';
+import { DepartmentManagementComponent } from './components/department-management/department-management.component';
+import { LeaveTypeManagementComponent } from './components/leave-type-management/leave-type-management.component';
+import { EmployeeManagementComponent } from './components/employee-management/employee-management.component';
 
 import { AuthService } from './services/auth.service';
 import { LeaveService } from './services/leave.service';
@@ -28,7 +32,11 @@ import { AuthGuard } from './guards/auth.guard';
     LeaveFormComponent,
     EmployeeListComponent,
     NavbarComponent,
-    LeaveManagementComponent
+    LeaveManagementComponent,
+    CompanyManagementComponent,
+    DepartmentManagementComponent,
+    LeaveTypeManagementComponent,
+    EmployeeManagementComponent
   ],
   imports: [
     BrowserModule,
